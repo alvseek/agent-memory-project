@@ -26,11 +26,17 @@ def test_real_catalog_renders_both_backends_and_tool_instructions() -> None:
     assert path in markdown and path not in db
 
 
-def test_only_db_awakening_requests_the_coding_payload() -> None:
+def test_coding_awakening_uses_fresh_core_and_project_history() -> None:
     source = FileSource(ROOT)
+    db = compose("awaken-coder", "db", source).text
+    markdown = compose("awaken-coder", "markdown", source).text
+    for text in (db, markdown):
+        assert "awaken-agent <domain> --fresh" in text
     call = "awaken_coder(domain, projects)"
-    assert call in compose("awaken-coder", "db", source).text
-    assert call not in compose("awaken-coder", "markdown", source).text
+    assert call in db and 'awaken(domain, mode="fresh")' in db
+    assert "`awaken(domain)`" not in db
+    assert call not in markdown
+    assert "# Recent Context Episodes" in markdown
 
 
 @pytest.mark.parametrize("backend", ["markdown", "db"])

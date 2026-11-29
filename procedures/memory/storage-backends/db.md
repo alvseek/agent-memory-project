@@ -87,7 +87,7 @@ Call `update_map(project, content, template_version, content_summary?)` with the
 ## awaken-coder
 
 @start region id="load-awakening"
-Call `awaken_coder(domain, projects)` in the same step as Munnin’s memory load, without waiting for its result. If Munnin uses MCP, the two calls are `awaken(domain)` and `awaken_coder(domain, projects)`. Pass the home project first, followed by its related projects. The read-only response covers the whole set.
+Call `awaken_coder(domain, projects)` in the same step as Munnin’s memory load, without waiting for its result. If Munnin uses MCP, the two calls are `awaken(domain, mode="fresh")` and `awaken_coder(domain, projects)`. Pass the home project first, followed by its related projects. The read-only response covers the whole set.
 @end region
 
 @start region id="load-coding-reasoning"
