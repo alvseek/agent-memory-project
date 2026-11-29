@@ -37,6 +37,7 @@ _DEFINED_ELSEWHERE = {
     # store rather than this repo. /localize-context maintains them there.
     "localized projects",
     "core knowledge base",
+    "recent context episodes",
 }
 
 # Many procedures quote a heading they will *write*, not one they expect to find:
