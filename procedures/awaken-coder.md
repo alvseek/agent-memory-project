@@ -43,7 +43,7 @@ Before using the set, verify that every included repository was checked for nest
 
 ### Load the awakening data
 
-Run Munnin’s `awaken-agent` procedure for the selected domain, using Munnin’s access setting. Load Hermod’s coding context for the project set as described below.
+Run Munnin’s `awaken-agent <domain> --fresh` using Munnin’s access setting. This loads core memory and reasoning; Hermod supplies episodic history for the project set.
 
 @start storage id="load-awakening" ref="procedures/memory/storage-backends/{backend}.md" target="load-awakening"
 @end storage

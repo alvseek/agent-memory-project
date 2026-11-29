@@ -86,7 +86,7 @@ Write `MAP_PATH` **with the structure the template shows** — the fenced block 
 ## awaken-coder
 
 @start region id="load-awakening"
-Reuse the memory and episodic index that Munnin loaded. Read the coding reasoning file, the shared and agent project context indexes, the newest indexed episode for each project, and each available orientation map as directed below.
+Read the coding reasoning file, the shared and agent project context indexes, the newest indexed episode for each project, and each available orientation map as directed below.
 @end region
 
 @start region id="load-coding-reasoning"
@@ -110,7 +110,7 @@ Reuse the memory and episodic index that Munnin loaded. Read the coding reasonin
 @end region
 
 @start region id="select-project-episode"
-     Use the episodic index Munnin loaded to select the newest entry for each project. Read each selected body from `[AGENT-MEMORY-PATH]/agent-[domain]/episodes/[filename]`.
+     Read the `# Recent Context Episodes` section of `[AGENT-MEMORY-PATH]/agent-[domain]/agent-memory-index.md`. In newest-first order, match each candidate’s `project` frontmatter to the project set. Read only the newest matching body for each project from `[AGENT-MEMORY-PATH]/agent-[domain]/episodes/[filename]`.
 @end region
 
 ## add-coding-reasoning
