@@ -33,6 +33,20 @@ def test_only_db_awakening_requests_the_coding_payload() -> None:
     assert call not in compose("awaken-coder", "markdown", source).text
 
 
+@pytest.mark.parametrize("backend", ["markdown", "db"])
+def test_memory_checkpoint_can_be_called_without_wrap_up(backend: str) -> None:
+    source = FileSource(ROOT)
+    checkpoint = compose("update-project-memory", backend, source).text
+    wrap_up = compose("project-wrap-up", backend, source).text
+    assert checkpoint.index("`/update-project-context`") < checkpoint.index("`/update-memory`")
+    assert "git remote get-url origin" in checkpoint
+    assert "/push-" not in checkpoint
+    assert "/map-orientation" not in checkpoint
+    assert wrap_up.index("`/push-project <mode>`") < wrap_up.index("`/update-project-memory`")
+    assert "`/update-project-context`" not in wrap_up
+    assert "`/update-memory`" not in wrap_up
+
+
 def test_unknown_component_and_storage_region_fail() -> None:
     source = FileSource(ROOT)
     files = {path: source.read(path) for path in source.paths("procedures")}

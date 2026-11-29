@@ -13,7 +13,7 @@ This repo holds the coding- and repository-oriented procedures that sit **on top
 ## Contents (`procedures/`)
 
 - **Awakening overlay**: `awaken-coder.md` (composes the core awaken, then hands off to `agent-memory-local` when a project is localized)
-- **Lifecycle**: `project-wrap-up.md` (composes the core `/wrap-up`, then push + map-orientation)
+- **Session handoff**: `/update-project-memory` saves reusable project context and calls the core `/update-memory`. Use it before starting a fresh session in the same checkout; uncommitted files stay there. `/project-wrap-up` also pushes the project work, calls `/update-project-memory`, refreshes the orientation map when needed, and verifies the result.
 - **Wizards** (moved out 2026-10-09): the wizard protocols + `implement-plan` now live in the sibling repo [`agent-memory-wizards`](https://github.com/alvseek/agent-memory-wizards) (`hermod-wizards`).
 - **Doc-gen** (moved out 2026-10-12): the doc generators and `discovery-contract` now live in [`agent-memory-doc`](https://github.com/alvseek/agent-memory-doc) (`hermod-doc`); `dockerize` moved to [`agent-memory-wizards`](https://github.com/alvseek/agent-memory-wizards)
 - **QA** (moved out 2026-10-09): the QA pipeline (`analyze-code-quality`, `generate-standard`, `pixel-wizard`, `setup-qa-visual-instrument`, `map-qa-instrument`, `build-qa-bench`, `integration-test`, `run-qa-test`, `qa-status`, `generate-qa-checklist`) now lives in [`agent-memory-wizards`](https://github.com/alvseek/agent-memory-wizards) (`hermod-wizards`).
