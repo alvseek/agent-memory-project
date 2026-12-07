@@ -113,25 +113,18 @@ Read the coding reasoning file, the shared and agent project context indexes, th
      Read the `# Recent Context Episodes` section of `[AGENT-MEMORY-PATH]/agent-[domain]/agent-memory-index.md`. In newest-first order, match each candidate’s `project` frontmatter to the project set. Read only the newest matching body for each project from `[AGENT-MEMORY-PATH]/agent-[domain]/episodes/[filename]`.
 @end region
 
-## add-coding-reasoning
+## update-coding-reasoning
 
-@start region id="add-coding-reasoning"
+@start region id="update-coding-reasoning"
 ### § read-coding-lane
 
-Read `[AGENT-MEMORY-PATH]/shared-memory/coding-reasoning-memory.md` into your own context (silently skip if missing).
+Read `[AGENT-MEMORY-PATH]/shared-memory/coding-reasoning-memory.md` into your own context (silently skip if missing). For comparison only, read the domain reasoning section of `[AGENT-MEMORY-PATH]/agent-[domain]/agent-core-memory.md` and `shared-memory/core-reasoning-memory.md` under the same memory root. Reuse unchanged text from awakening. Identify coding candidates by their UUID.
 
-### § template
+### § save
 
-The reasoning-pattern block format → read `[AGENT-MEMORY-PATH]/control-files/procedures/memory/resources/reasoning-pattern-template.md`.
-
-### § generate-uuid
-
-- **Windows**: `powershell -c "[guid]::NewGuid().ToString()"`
-- **Linux/macOS**: `uuidgen` or `cat /proc/sys/kernel/random/uuid`
-
-### § persist-coding-reasoning
-
-Append the completed pattern as a level-3 (`###`) block to `[AGENT-MEMORY-PATH]/shared-memory/coding-reasoning-memory.md`, under an existing `## ` grouping. Transfer it with `copy-lines.sh` rather than retyping it, so the bytes arrive exactly.
+- **Add:** Read `[AGENT-MEMORY-PATH]/control-files/procedures/memory/resources/reasoning-pattern-template.md`. Generate a new UUID (`uuidgen` or PowerShell `[guid]::NewGuid()`) for the rule's UUID line, and append the completed rule as a level-3 (`###`) block to `[AGENT-MEMORY-PATH]/shared-memory/coding-reasoning-memory.md`, under an existing `## ` grouping. Transfer it with `copy-lines.sh` rather than retyping it, so the bytes arrive exactly.
+- **Refine:** Find the existing rule by UUID in `coding-reasoning-memory.md` and edit that block in place. Keep its UUID and the surrounding rules unchanged.
+- **Merge:** Save the survivor in place and read it back against the original cases. Copy each redundant block verbatim to `archive/reasoning/<uuid>.md` beside `coding-reasoning-memory.md` (create the directories if needed). Verify the copy and confirm the active block still matches before removing only that block. If an archive copy already exists, reuse it only if identical; otherwise stop and report the conflict. On retry, check both locations and the survivor before resuming.
 @end region
 
 ## project-wrap-up

@@ -118,24 +118,20 @@ Call `awaken_coder(domain, projects)` in the same step as Munnin’s memory load
      Only if older entries are needed, call the memory layer's `get_memory(uuid, cursor=…)` with that row's values. To read a different episode, use its UUID from `episode_index`. Index entries and search snippets are not episode bodies.
 @end region
 
-## add-coding-reasoning
+## update-coding-reasoning
 
-@start region id="add-coding-reasoning"
+@start region id="update-coding-reasoning"
 ### § read-coding-lane
 
-Call the memory layer's `coding_reasoning()` tool and load the patterns it returns. An empty list is the silent skip: a store that has not adopted the lane yet is a valid store.
+Call the memory layer's `list_memories(record_type="coding_reasoning")` for the active coding rules with their record UUIDs; an empty list is valid, since a store that has not adopted the lane yet is a valid store. For comparison only, also list `record_type="reasoning"` and keep the rows owned by the acting agent or shared (`agent_id` is null). Reuse bodies already loaded at awakening when they are unchanged; read the others with `get_memory(uuid)`.
 
-### § template
+### § save
 
-Read the `reasoning-pattern-template` resource off the memory layer (`read_resource`), and note the `template_version` stamp it carries: the write in Step 4 must declare it.
+- **Add:** Read the `reasoning-pattern-template` resource off the memory layer (`read_resource`) and keep its `template_version` stamp. Generate a fresh UUID, write it into the body's UUID line, and pass the same value to `insert_memory(scope="shared", record_type="coding_reasoning", uuid="<new UUID>", title="<rule name>", content="<rule>", template_version="<the template's stamp>")`, so the UUID the body cites is the record's own id. The record is fleet memory owned by nobody, and its `record_type` is the whole reason a chat agent's `awaken` never carries it.
+- **Refine:** Read the selected record with `get_memory(uuid, include_edit_context=true)`. Use `edit_memory_body` with its record UUID, exact old and replacement text, and the returned tenant and revision as `expected_tenant` and `expected_revision`. If the record changed, reread it and compare again.
+- **Merge:** Read the candidate records with edit context; save the survivor as for Refine. Read it back and verify coverage before retiring anything. Recheck each redundant record against the version compared, then use `archive_memory(uuid)` and verify it is archived and still readable by UUID. Never delete it. On a conflict or retry, reread the survivor and remaining active candidates before continuing; do not create a replacement record.
 
-### § generate-uuid
-
-The pattern's cited UUID is content, so any 8-4-4-4-12 will do; the write also returns the record's own `uuid` if you prefer to cite that.
-
-### § persist-coding-reasoning
-
-Call the memory layer's `insert_memory(scope="shared", record_type="coding_reasoning", title=..., content=..., template_version=<the template's stamp>)`. The record is fleet memory owned by nobody, and its `record_type` is the whole reason a chat agent's `awaken` never carries it. Once it is written, the always-on file installed on each machine (`~/.munnin/permanent-layer.md`) is behind the store, because it is a copy taken at the last anchor: tell the user so, and that `/anchor-coding-memory` refreshes it. Do not run it.
+After any of the three writes, the always-on file installed on each machine (`~/.munnin/permanent-layer.md`) is behind the store, because it is a copy taken at the last anchor: tell the user so, and that `/anchor-coding-memory` refreshes it. Do not run it.
 @end region
 
 ## project-wrap-up
