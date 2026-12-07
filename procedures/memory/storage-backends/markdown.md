@@ -86,7 +86,7 @@ Write `MAP_PATH` **with the structure the template shows** — the fenced block 
 ## awaken-coder
 
 @start region id="load-awakening"
-Read the coding reasoning file, the shared and agent project context indexes, the newest indexed episode for each project, and each available orientation map as directed below. `--index` has no effect on this backend: its rule files are read whole.
+Read the coding reasoning file, the shared and agent project context indexes, the newest indexed episode for each project, and each available orientation map as directed below. Neither `--bodies` nor `--index` changes anything on this backend: its rule files are read whole, so there is no index to load.
 @end region
 
 @start region id="load-coding-reasoning"

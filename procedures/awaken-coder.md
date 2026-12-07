@@ -5,7 +5,7 @@ kind = "procedure"
 title = "Awaken Coder — Coding-Agent Awakening Overlay"
 description = "Orchestrating overlay for coding agents (working in a repo)."
 argument_name = "domain"
-argument_description = "the agent domain to awaken, optionally followed by --index; asks if omitted"
+argument_description = "the agent domain to awaken, optionally followed by --bodies; asks if omitted"
 +++
 # Awaken Coder — Coding-Agent Awakening Overlay
 
@@ -24,7 +24,7 @@ When a step calls another procedure, use the access setting for the layer that o
 
 `domain` — the agent domain to awaken (for example, `software-architect`). If omitted, ask which domain to awaken.
 
-`--index` — load reasoning as an index: one line per rule with its record id, and each rule’s full body read the first time the rule applies. Without it, every rule arrives whole.
+`--bodies` — load every reasoning rule whole. Without it, reasoning loads as an index wherever the memory backend serves one: one line per rule with its record id, and each rule’s full body read the first time the rule applies. `--index` is still accepted and asks for that same default.
 
 ## Procedure
 
@@ -54,7 +54,7 @@ Read each tool response in full in the step that requests it. Do not select fiel
 
 If the platform reports truncation or saves a result to a file, read the saved result in full before using the awakening data. If that read is also clipped, recover all missing content, including long lines. If required context remains unavailable, name the source and failure and stop the work that depends on it. An episode’s `next_cursor` is pagination, not truncation; follow the episode instructions before requesting older entries.
 
-1. **Coding reasoning** — apply the coding reasoning patterns alongside the core reasoning patterns, whether they arrived whole or, with `--index`, as one line per rule.
+1. **Coding reasoning** — apply the coding reasoning patterns alongside the core reasoning patterns, whether they arrived as one line per rule or whole.
 @start storage id="load-coding-reasoning" ref="procedures/memory/storage-backends/{backend}.md" target="load-coding-reasoning"
 @end storage
 

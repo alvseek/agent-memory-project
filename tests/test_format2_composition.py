@@ -32,10 +32,12 @@ def test_coding_awakening_uses_fresh_core_and_project_history() -> None:
     markdown = compose("awaken-coder", "markdown", source).text
     for text in (db, markdown):
         assert "awaken-agent <domain> --fresh" in text
-    call = "awaken_coder(domain, projects)"
-    assert call in db and 'awaken(domain, mode="fresh")' in db
+    call = 'awaken_coder(domain, projects, reasoning="index")'
+    assert call in db and 'awaken(domain, mode="fresh", reasoning="index")' in db
     assert "`awaken(domain)`" not in db
-    assert call not in markdown
+    assert "with `--bodies`, leave `reasoning` out of both" in db
+    assert "awaken_coder(" not in markdown
+    assert "Neither `--bodies` nor `--index` changes anything on this backend" in markdown
     assert "# Recent Context Episodes" in markdown
 
 
