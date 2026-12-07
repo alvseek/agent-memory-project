@@ -5,7 +5,7 @@ kind = "procedure"
 title = "Awaken Coder — Coding-Agent Awakening Overlay"
 description = "Orchestrating overlay for coding agents (working in a repo)."
 argument_name = "domain"
-argument_description = "the agent domain to awaken; asks if omitted"
+argument_description = "the agent domain to awaken, optionally followed by --index; asks if omitted"
 +++
 # Awaken Coder — Coding-Agent Awakening Overlay
 
@@ -23,6 +23,8 @@ When a step calls another procedure, use the access setting for the layer that o
 `$ARGUMENTS`
 
 `domain` — the agent domain to awaken (for example, `software-architect`). If omitted, ask which domain to awaken.
+
+`--index` — load reasoning as an index: one line per rule with its record id, and each rule’s full body read the first time the rule applies. Without it, every rule arrives whole.
 
 ## Procedure
 
@@ -52,7 +54,7 @@ Read each tool response in full in the step that requests it. Do not select fiel
 
 If the platform reports truncation or saves a result to a file, read the saved result in full before using the awakening data. If that read is also clipped, recover all missing content, including long lines. If required context remains unavailable, name the source and failure and stop the work that depends on it. An episode’s `next_cursor` is pagination, not truncation; follow the episode instructions before requesting older entries.
 
-1. **Coding reasoning** — apply the coding reasoning patterns alongside the core reasoning patterns.
+1. **Coding reasoning** — apply the coding reasoning patterns alongside the core reasoning patterns, whether they arrived whole or, with `--index`, as one line per rule.
 @start storage id="load-coding-reasoning" ref="procedures/memory/storage-backends/{backend}.md" target="load-coding-reasoning"
 @end storage
 
@@ -81,6 +83,7 @@ If the platform reports truncation or saves a result to a file, read the saved r
 
 6. **Report the coding awakening.** Add the following to Munnin’s report:
    - **Project:** Name the home project first. List related projects on one line if they widened recall.
+   - **Reasoning:** Say whether the rules loaded whole or as an index.
    - **Carry-forward:** Summarize the previous session’s open items, home project first. Include related-project items only when they affect this work. If this agent has no episode for a project, say so; don’t substitute another project’s or agent’s episode.
 
 @start storage id="select-project-episode" ref="procedures/memory/storage-backends/{backend}.md" target="select-project-episode"

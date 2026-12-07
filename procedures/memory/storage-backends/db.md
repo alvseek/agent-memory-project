@@ -87,11 +87,11 @@ Call `update_map(project, content, template_version, content_summary?)` with the
 ## awaken-coder
 
 @start region id="load-awakening"
-Call `awaken_coder(domain, projects)` in the same step as Munnin’s memory load, without waiting for its result. If Munnin uses MCP, the two calls are `awaken(domain, mode="fresh")` and `awaken_coder(domain, projects)`. Pass the home project first, followed by its related projects. The read-only response covers the whole set.
+Call `awaken_coder(domain, projects)` in the same step as Munnin’s memory load, without waiting for its result. If Munnin uses MCP, the two calls are `awaken(domain, mode="fresh")` and `awaken_coder(domain, projects)`; with `--index`, add `reasoning="index"` to both. If Munnin is reached through an installed command instead, that command loads its rules whole, so only Hermod’s call takes `reasoning="index"`. Pass the home project first, followed by its related projects. The read-only response covers the whole set.
 @end region
 
 @start region id="load-coding-reasoning"
-   Read `coding_lane` from the awakening response. If it is empty, skip this step.
+   Read `coding_lane` from the awakening response. With `--index`, read `coding_lane_index` instead, and Munnin’s `shared.reasoning_index` and `reasoning_index` in place of `shared.reasoning` and `reasoning`. Each index row is one rule: its record id (`uuid`), its `name` and its `conclusion`. The conclusion is the rule, so follow it. The first time a rule applies in this session, read its full body with Munnin’s `get_memory(uuid)` before acting on it, and do not fetch the same body twice. A row with a null conclusion has no line to follow, so read its body when its name suggests it applies. A rule heading in the always-on instructions carries the same id in brackets. If the coding lane is empty, skip this step.
 @end region
 
 @start region id="load-context-indexes"
@@ -135,7 +135,7 @@ The pattern's cited UUID is content, so any 8-4-4-4-12 will do; the write also r
 
 ### § persist-coding-reasoning
 
-Call the memory layer's `insert_memory(scope="shared", record_type="coding_reasoning", title=..., content=..., template_version=<the template's stamp>)`. The record is fleet memory owned by nobody, and its `record_type` is the whole reason a chat agent's `awaken` never carries it.
+Call the memory layer's `insert_memory(scope="shared", record_type="coding_reasoning", title=..., content=..., template_version=<the template's stamp>)`. The record is fleet memory owned by nobody, and its `record_type` is the whole reason a chat agent's `awaken` never carries it. Once it is written, the always-on file installed on each machine (`~/.munnin/permanent-layer.md`) is behind the store, because it is a copy taken at the last anchor: tell the user so, and that `/anchor-coding-memory` refreshes it. Do not run it.
 @end region
 
 ## project-wrap-up
