@@ -86,7 +86,7 @@ Write `MAP_PATH` **with the structure the template shows** — the fenced block 
 ## awaken-coder
 
 @start region id="load-awakening"
-Read the coding reasoning file, the shared and agent project context indexes, the newest indexed episode for each project, and each available orientation map as directed below. Neither `--bodies` nor `--index` changes anything on this backend: its rule files are read whole, so there is no index to load.
+Read the coding reasoning file, the shared and agent project context indexes, the newest indexed episode of the home project and the newest of the whole project set, and each available orientation map as directed below. Neither `--bodies` nor `--index` changes anything on this backend: its rule files are read whole, so there is no index to load.
 @end region
 
 @start region id="load-coding-reasoning"
@@ -110,7 +110,7 @@ Read the coding reasoning file, the shared and agent project context indexes, th
 @end region
 
 @start region id="select-project-episode"
-     Read the `# Recent Context Episodes` section of `[AGENT-MEMORY-PATH]/agent-[domain]/agent-memory-index.md`. In newest-first order, match each candidate’s `project` frontmatter to the project set. Read only the newest matching body for each project from `[AGENT-MEMORY-PATH]/agent-[domain]/episodes/[filename]`.
+     Read the `# Recent Context Episodes` section of `[AGENT-MEMORY-PATH]/agent-[domain]/agent-memory-index.md`. In newest-first order, match each candidate’s `project` frontmatter to the project set. Read at most two bodies from `[AGENT-MEMORY-PATH]/agent-[domain]/episodes/[filename]`: the newest episode of the home project, and the newest episode of any project in the set when that is a different file. With no home episode, the set’s newest is the only body. Leave the other related projects’ episodes unread: the index already names them, and one is read only when the work touches that repository.
 @end region
 
 ## update-coding-reasoning

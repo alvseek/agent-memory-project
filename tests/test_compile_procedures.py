@@ -130,8 +130,8 @@ def test_awakening_keeps_recursive_discovery_and_agent_scoped_absence(tmp_path: 
     assert "Traverse submodules recursively" in text
     assert "verify that every included repository was checked for nested submodules" in text
     assert "report that discovery is incomplete" in text
-    assert "If this agent has no episode for a project, say so" in text
-    assert "don’t substitute another project’s or agent’s episode" in text
+    assert "If this agent has no episode for the home project, say so" in text
+    assert "don’t present another project’s or agent’s episode as the home project’s" in text
 
 
 def test_awakening_task_hook_contract_is_project_owned(tmp_path: Path) -> None:
@@ -173,6 +173,21 @@ def test_task_workflow_storage_reads_match_each_backend() -> None:
         "get_memory(uuid)",
     ):
         assert constraint in hooks["db"]
+
+
+def test_awakening_loads_at_most_two_episode_bodies_on_each_backend() -> None:
+    catalog = validate_catalog(FileSource(ROOT))
+    selection = {
+        "markdown": "the newest episode of any project in the set when that is a different file",
+        "db": "the newest episode of the whole project set when that is a different episode",
+    }
+    for backend, rule in selection.items():
+        text = catalog.compose("awaken-coder", backend).text
+        assert rule in text, backend
+        assert "when that is a different episode" in text.split("**Carry-forward:**", 1)[1]
+        assert "the newest indexed episode for each project" not in text
+        assert "one per project" not in text
+        assert "Read only the newest matching body for each project" not in text
 
 
 def test_task_workflow_authoring_compiles_with_identity_and_home(tmp_path: Path) -> None:
