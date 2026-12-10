@@ -113,7 +113,7 @@ Call `awaken_coder(domain, projects, reasoning="index")` in the same step as Mun
 @start region id="select-project-episode"
      ### § select-project-episode
 
-     Use the pages already in `episodes`, one per project that has an episode. Each page contains up to three timestamp groups. If `next_cursor` is non-null, report the row's UUID and cursor so the reader knows the episode continues. A null cursor marks the final page even if `blocks_returned` is less than `blocks_total`.
+     Use the pages already in `episodes`, at most two: the home project’s newest episode, then the newest episode of the whole project set when that is a different episode. With no home episode, the set’s newest is the only page. “Newest” means most recently modified, or created when it was never modified. The other related projects’ episodes are in `episode_index` without bodies. Each page contains up to three timestamp groups. If `next_cursor` is non-null, report the row's UUID and cursor so the reader knows the episode continues. A null cursor marks the final page even if `blocks_returned` is less than `blocks_total`.
 
      Only if older entries are needed, call the memory layer's `get_memory(uuid, cursor=…)` with that row's values. To read a different episode, use its UUID from `episode_index`. Index entries and search snippets are not episode bodies.
 @end region

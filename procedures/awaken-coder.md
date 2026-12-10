@@ -84,7 +84,7 @@ If the platform reports truncation or saves a result to a file, read the saved r
 6. **Report the coding awakening.** Add the following to Munnin’s report:
    - **Project:** Name the home project first. List related projects on one line if they widened recall.
    - **Reasoning:** Say whether the rules loaded whole or as an index.
-   - **Carry-forward:** Summarize the previous session’s open items, home project first. Include related-project items only when they affect this work. If this agent has no episode for a project, say so; don’t substitute another project’s or agent’s episode.
+   - **Carry-forward:** Summarize the previous session’s open items from the episode bodies you hold: the home project’s newest, and the newest of the whole project set when that is a different episode. Say which bodies you hold. Related projects’ other episodes are in the index only; read one when the work touches that repository. If this agent has no episode for the home project, say so; don’t present another project’s or agent’s episode as the home project’s.
 
 @start storage id="select-project-episode" ref="procedures/memory/storage-backends/{backend}.md" target="select-project-episode"
 @end storage
