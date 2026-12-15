@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PROCEDURE = ROOT / "procedures" / "git-check.md"
-SCRIPT = ROOT / "setup-scripts" / "git-check.py"
+SCRIPT = ROOT / "templates" / "git-check.md"
 
 _GIT_FLAGS = [
     "-c", "user.name=Tester",
@@ -75,18 +75,15 @@ def _bootstrap_block() -> str:
 
 def _constants(source: str) -> dict[str, str]:
     values = {}
-    for name in ("URL", "VERSION", "DIGEST"):
+    for name in ("DEFAULT_BASE_URL", "RESOURCE_PATH", "VERSION", "DIGEST"):
         found = re.search(rf'^{name} = "([^"]*)"$', source, re.MULTILINE)
         assert found, f"bootstrap is missing {name}"
         values[name] = found.group(1)
     return values
 
 
-def _configured_bootstrap(
-    tmp_path: Path, *, url: str, version: str, digest: str
-) -> Path:
+def _configured_bootstrap(tmp_path: Path, *, version: str, digest: str) -> Path:
     source = _bootstrap_block()
-    source = re.sub(r'^URL = ".*"$', f'URL = "{url}"', source, flags=re.MULTILINE)
     source = re.sub(r'^VERSION = ".*"$', f'VERSION = "{version}"', source, flags=re.MULTILINE)
     source = re.sub(r'^DIGEST = ".*"$', f'DIGEST = "{digest}"', source, flags=re.MULTILINE)
     path = tmp_path / f"bootstrap-{version}.py"
@@ -131,7 +128,7 @@ def _server(script_bytes: bytes):
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        yield state, f"http://127.0.0.1:{server.server_port}/git-check.py"
+        yield state, f"http://127.0.0.1:{server.server_port}"
     finally:
         server.shutdown()
         server.server_close()
@@ -139,9 +136,16 @@ def _server(script_bytes: bytes):
 
 
 def _run_bootstrap(
-    bootstrap: Path, home: Path, directory: Path, cwd: Path
+    bootstrap: Path,
+    home: Path,
+    directory: Path,
+    cwd: Path,
+    base_url: str | None = None,
 ) -> subprocess.CompletedProcess[str]:
     env = {**os.environ, "HOME": str(home), "USERPROFILE": str(home)}
+    env.pop("HERMOD_BASE_URL", None)
+    if base_url is not None:
+        env["HERMOD_BASE_URL"] = base_url
     return subprocess.run(
         [sys.executable, str(bootstrap), str(directory)],
         cwd=cwd,
@@ -153,17 +157,18 @@ def _run_bootstrap(
     )
 
 
-def test_procedure_pins_the_current_script_url_version_and_digest() -> None:
+def test_procedure_uses_hermod_resource_with_embedded_version_and_digest() -> None:
     constants = _constants(_bootstrap_block())
     version = constants["VERSION"]
-    assert re.fullmatch(r"[0-9a-f]{40}", version)
-    assert constants["URL"] == (
-        f"https://raw.githubusercontent.com/alvseek/agent-memory-project/{version}/"
-        "setup-scripts/git-check.py"
-    )
-    expected = hashlib.sha256(SCRIPT.read_bytes()).hexdigest()
-    assert constants["DIGEST"] == expected
+    assert constants["DEFAULT_BASE_URL"] == "https://hermod.lok.quest"
+    assert constants["RESOURCE_PATH"] == "/content/git-check"
+    assert version and version not in constants["RESOURCE_PATH"]
+    assert constants["DIGEST"] == hashlib.sha256(SCRIPT.read_bytes()).hexdigest()
+    script_text = SCRIPT.read_text(encoding="utf-8")
+    assert f'VERSION = "{version}"' in script_text
     procedure = PROCEDURE.read_text(encoding="utf-8")
+    assert "`GET /content/git-check`" in procedure
+    assert "raw.githubusercontent.com" not in procedure
     assert ".hermod/git-check/<version>/git-check.py" in procedure
     assert "never caches the project list" in procedure
 
@@ -178,11 +183,10 @@ def test_first_download_then_offline_warm_cache_sees_new_submodule(tmp_path: Pat
     with _server(script_bytes) as (state, url):
         bootstrap = _configured_bootstrap(
             tmp_path,
-            url=url,
             version="fixture-v1",
             digest=hashlib.sha256(script_bytes).hexdigest(),
         )
-        first = _run_bootstrap(bootstrap, home, repo, tmp_path)
+        first = _run_bootstrap(bootstrap, home, repo, tmp_path, base_url=url)
         assert first.returncode == 0, first.stderr
         assert json.loads(first.stdout) == ["workspace"]
         assert state["requests"] == 1
@@ -194,13 +198,13 @@ def test_first_download_then_offline_warm_cache_sees_new_submodule(tmp_path: Pat
         state["mode"] = "ok"
 
     # The server is closed: a valid cache runs offline without a request.
-    warm = _run_bootstrap(bootstrap, home, repo, tmp_path)
+    warm = _run_bootstrap(bootstrap, home, repo, tmp_path, base_url=url)
     assert warm.returncode == 0, warm.stderr
     assert json.loads(warm.stdout) == ["workspace"]
     assert state["requests"] == 1
 
     _add_child(repo, "new-child", "https://github.com/alvseek/new-child.git")
-    warm_new = _run_bootstrap(bootstrap, home, repo, tmp_path)
+    warm_new = _run_bootstrap(bootstrap, home, repo, tmp_path, base_url=url)
     assert warm_new.returncode == 0, warm_new.stderr
     assert json.loads(warm_new.stdout) == ["workspace", "new-child"]
     assert state["requests"] == 1
@@ -216,11 +220,10 @@ def test_digest_mismatch_on_download_fails_without_caching_or_executing(tmp_path
         state["mode"] = "bad"
         bootstrap = _configured_bootstrap(
             tmp_path,
-            url=url,
             version="fixture-bad",
             digest=hashlib.sha256(script_bytes).hexdigest(),
         )
-        result = _run_bootstrap(bootstrap, home, repo, tmp_path)
+        result = _run_bootstrap(bootstrap, home, repo, tmp_path, base_url=url)
         assert result.returncode != 0
         assert result.stdout == ""
         assert "digest mismatch" in result.stderr
@@ -239,12 +242,13 @@ def test_corrupted_cache_is_replaced_or_refused_but_never_executed(tmp_path: Pat
     cache.write_bytes(b"corrupted bytes")
     bootstrap = _configured_bootstrap(
         tmp_path,
-        url="http://127.0.0.1:9/unreachable",
         version="fixture-corrupt",
         digest=hashlib.sha256(script_bytes).hexdigest(),
     )
 
-    offline = _run_bootstrap(bootstrap, home, repo, tmp_path)
+    offline = _run_bootstrap(
+        bootstrap, home, repo, tmp_path, base_url="http://127.0.0.1:9"
+    )
     assert offline.returncode != 0
     assert offline.stdout == ""
     assert "download failed" in offline.stderr
@@ -253,11 +257,10 @@ def test_corrupted_cache_is_replaced_or_refused_but_never_executed(tmp_path: Pat
     with _server(script_bytes) as (state, url):
         bootstrap = _configured_bootstrap(
             tmp_path,
-            url=url,
             version="fixture-corrupt",
             digest=hashlib.sha256(script_bytes).hexdigest(),
         )
-        recovered = _run_bootstrap(bootstrap, home, repo, tmp_path)
+        recovered = _run_bootstrap(bootstrap, home, repo, tmp_path, base_url=url)
         assert recovered.returncode == 0, recovered.stderr
         assert json.loads(recovered.stdout) == ["workspace"]
         assert state["requests"] == 1
@@ -274,11 +277,10 @@ def test_interrupted_download_leaves_no_cache_and_recovers(tmp_path: Path) -> No
         state["mode"] = "interrupt"
         bootstrap = _configured_bootstrap(
             tmp_path,
-            url=url,
             version="fixture-interrupt",
             digest=hashlib.sha256(script_bytes).hexdigest(),
         )
-        interrupted = _run_bootstrap(bootstrap, home, repo, tmp_path)
+        interrupted = _run_bootstrap(bootstrap, home, repo, tmp_path, base_url=url)
         assert interrupted.returncode != 0
         assert interrupted.stdout == ""
         assert not cache.exists()
@@ -286,7 +288,7 @@ def test_interrupted_download_leaves_no_cache_and_recovers(tmp_path: Path) -> No
             assert not list(cache.parent.glob("*.part"))
 
         state["mode"] = "ok"
-        recovered = _run_bootstrap(bootstrap, home, repo, tmp_path)
+        recovered = _run_bootstrap(bootstrap, home, repo, tmp_path, base_url=url)
         assert recovered.returncode == 0, recovered.stderr
         assert json.loads(recovered.stdout) == ["workspace"]
         assert cache.read_bytes() == script_bytes
