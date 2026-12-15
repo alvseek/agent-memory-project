@@ -8,23 +8,21 @@ applied: the push-exclude policy belongs to pushing, not discovery.
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import subprocess
 import sys
-from importlib.machinery import SourceFileLoader
-from importlib.util import module_from_spec, spec_from_loader
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-_SCRIPT = ROOT / "templates" / "git-check.md"
+_SCRIPT = ROOT / "scripts" / "git-check.py"
 
-_loader = SourceFileLoader("overlay_git_check", str(_SCRIPT))
-_spec = spec_from_loader(_loader.name, _loader)
-gc = module_from_spec(_spec)
+_spec = importlib.util.spec_from_file_location("overlay_git_check", _SCRIPT)
+gc = importlib.util.module_from_spec(_spec)
 sys.modules["overlay_git_check"] = gc
-_loader.exec_module(gc)
+_spec.loader.exec_module(gc)
 
 _GIT_FLAGS = [
     "-c", "user.name=Tester",

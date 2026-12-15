@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# Git Check
-
 """Discover the home-first repository list for a coding awakening, read-only.
 
 The selected directory is inspected through Git only: the repository name comes from the
@@ -15,8 +13,6 @@ process exits non-zero, and nothing is printed on stdout.
 """
 
 from __future__ import annotations
-
-VERSION = "2026-12-15"
 
 import json
 import os
