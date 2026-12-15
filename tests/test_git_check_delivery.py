@@ -218,7 +218,9 @@ def test_first_download_then_304_warm_cache_update_and_offline_fallback(tmp_path
         assert state["last_if_none_match"] is None
         assert cache.read_bytes() == script_bytes
         assert etag_file.read_text(encoding="utf-8").strip() == _etag(script_bytes)
-        assert [p.relative_to(home).as_posix() for p in home.rglob("*") if p.is_file()] == [
+        assert sorted(
+            p.relative_to(home).as_posix() for p in home.rglob("*") if p.is_file()
+        ) == [
             ".hermod/git-check/current/git-check.etag",
             ".hermod/git-check/current/git-check.py",
         ]
