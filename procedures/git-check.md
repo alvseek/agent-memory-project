@@ -27,7 +27,8 @@ Discover the home-first project list for a coding awakening from the selected di
 
    The bootstrap owns delivery and caching of the discovery script:
 
-   - The version-pinned URL and full SHA-256 digest are the constants in the block. The script version is `80fb8a50e282e7a3ec325a9e70847509974a0d0a`.
+   - The script is the Hermod resource at `GET /content/git-check`. The bootstrap defaults to the public deployment `https://hermod.lok.quest`; set `HERMOD_BASE_URL` when the connected Hermod deployment has another base URL (for example `http://127.0.0.1:8210` in local QA). The URL carries no version.
+   - The script version `2026-12-15` and full SHA-256 digest `b53bd839b82dfa4e3be54c6fb889efd33a0e50e10427d19c107a5595417701ed` are embedded constants in the bootstrap and the script carries the same embedded version.
    - The cached script lives under the user's `.hermod` directory at `.hermod/git-check/<version>/git-check.py`.
    - A cache hit is executed only after its SHA-256 equals the pinned digest; a matching cache needs no download and works offline.
    - A missing or mismatched cache is downloaded to a temporary file in the same cache directory. The download is verified against the pinned digest and replaces the cached script atomically only after it matches. An interrupted or mismatched download never runs the script, never replaces a cache, and cleans up its temporary file.
@@ -42,9 +43,11 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
-URL = "https://raw.githubusercontent.com/alvseek/agent-memory-project/80fb8a50e282e7a3ec325a9e70847509974a0d0a/setup-scripts/git-check.py"
-VERSION = "80fb8a50e282e7a3ec325a9e70847509974a0d0a"
-DIGEST = "0a9531785f2246f7a095871a95e38f084a37dcb3d10bc0e1ac38e2d0d08cc511"
+DEFAULT_BASE_URL = "https://hermod.lok.quest"
+RESOURCE_PATH = "/content/git-check"
+VERSION = "2026-12-15"
+DIGEST = "b53bd839b82dfa4e3be54c6fb889efd33a0e50e10427d19c107a5595417701ed"
+URL = os.environ.get("HERMOD_BASE_URL", DEFAULT_BASE_URL).rstrip("/") + RESOURCE_PATH
 
 
 def fail(message):

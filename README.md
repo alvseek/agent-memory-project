@@ -13,7 +13,7 @@ This repo holds the coding- and repository-oriented procedures that sit **on top
 ## Contents (`procedures/`)
 
 - **Awakening overlay**: `awaken-coder.md` (composes the core awaken, delegates the project set to `/git-check`, then hands off to `agent-memory-local` when a project is localized)
-- **Project discovery**: `git-check.md` (`/git-check`) obtains the home-first project set from a selected directory through a version-pinned, digest-verified script cached under `~/.hermod`
+- **Project discovery**: `git-check.md` (`/git-check`) obtains the home-first project set from a selected directory through a digest-verified Hermod resource script with an embedded version, cached under `~/.hermod`
 - **Session handoff**: `/update-project-memory` saves reusable project context and calls the core `/update-memory`. Use it before starting a fresh session in the same checkout; uncommitted files stay there. `/project-wrap-up` also pushes the project work, calls `/update-project-memory`, refreshes the orientation map when needed, and verifies the result.
 - **Wizards** (moved out 2026-10-09): the wizard protocols + `implement-plan` now live in the sibling repo [`agent-memory-wizards`](https://github.com/alvseek/agent-memory-wizards) (`hermod-wizards`).
 - **Doc-gen** (moved out 2026-10-12): the doc generators and `discovery-contract` now live in [`agent-memory-doc`](https://github.com/alvseek/agent-memory-doc) (`hermod-doc`); `dockerize` moved to [`agent-memory-wizards`](https://github.com/alvseek/agent-memory-wizards)
