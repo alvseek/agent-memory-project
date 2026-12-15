@@ -13,7 +13,6 @@ import os
 import re
 import subprocess
 import sys
-import textwrap
 import threading
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -67,9 +66,11 @@ def _add_child(parent: Path, name: str, url: str) -> None:
 
 def _bootstrap_block() -> str:
     text = PROCEDURE.read_text(encoding="utf-8")
-    match = re.search(r"```python\n(.*?)\n[ \t]*```", text, re.DOTALL)
+    match = re.search(r"(?m)^```python\n(.*?)\n^```$", text, re.DOTALL)
     assert match, "git-check procedure has no python bootstrap block"
-    return textwrap.dedent(match.group(1))
+    block = match.group(1)
+    assert block.startswith("import hashlib\n"), "bootstrap block must not be indented"
+    return block
 
 
 def _constants(source: str) -> dict[str, str]:
@@ -103,9 +104,9 @@ def _server(script_bytes: bytes):
             mode = state["mode"]
             if mode == "bad":
                 payload = (
-                    b'import pathlib, sys\n'
-                    b'pathlib.Path(sys.argv[1]).write_text("ran", encoding="utf-8")\n'
-                    b'print(\'["ran"]\')\n'
+                    b"import pathlib, sys\n"
+                    b'(pathlib.Path(sys.argv[1]) / "ran").write_text("ran", encoding="utf-8")\n'
+                    b"print('[\"ran\"]')\n"
                 )
             else:
                 payload = state["script"]

@@ -39,6 +39,15 @@ def test_coding_awakening_uses_fresh_core_and_project_history() -> None:
     assert "awaken_coder(" not in markdown
     assert "Neither `--bodies` nor `--index` changes anything on this backend" in markdown
     assert "# Recent Context Episodes" in markdown
+    assert "pass its result unchanged as the `projects` argument to `awaken_coder`" in db
+    assert (
+        "use its result unchanged as the project list for the local memory lookup below"
+        in markdown
+    )
+    assert "This backend does not invoke `awaken_coder`" in markdown
+    for text in (db, markdown):
+        assert "Traverse submodules recursively" not in text
+        assert "git ls-files --stage" not in text
 
 
 @pytest.mark.parametrize("backend", ["markdown", "db"])
@@ -58,13 +67,21 @@ def test_memory_checkpoint_can_be_called_without_wrap_up(backend: str) -> None:
 def test_unknown_component_and_storage_region_fail() -> None:
     source = FileSource(ROOT)
     files = {path: source.read(path) for path in source.paths("procedures")}
+
+    altered = dict(files)
     path = "procedures/awaken-coder.md"
-    for old, new in (
-        (b"procedures/components/project-identity.md", b"procedures/components/missing.md"),
-        (b'target="load-context-indexes"', b'target="missing-region"'),
-    ):
-        altered = dict(files)
-        assert old in altered[path]
-        altered[path] = altered[path].replace(old, new, 1)
-        with pytest.raises(CompositionError, match="missing"):
-            compose("awaken-coder", "db", MemorySource(altered))
+    old = b'target="load-context-indexes"'
+    assert old in altered[path]
+    altered[path] = altered[path].replace(old, b'target="missing-region"', 1)
+    with pytest.raises(CompositionError, match="missing"):
+        compose("awaken-coder", "db", MemorySource(altered))
+
+    altered = dict(files)
+    component_path = "procedures/set-project-task-workflow.md"
+    old = b"procedures/components/project-identity.md"
+    assert old in altered[component_path]
+    altered[component_path] = altered[component_path].replace(
+        old, b"procedures/components/missing.md", 1
+    )
+    with pytest.raises(CompositionError, match="missing"):
+        compose("set-project-task-workflow", "db", MemorySource(altered))

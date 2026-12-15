@@ -85,6 +85,10 @@ Write `MAP_PATH` **with the structure the template shows** — the fenced block 
 
 ## awaken-coder
 
+@start region id="resolve-project-set"
+Run `/git-check` passing the current full directory as its argument and use its result unchanged as the project list for the local memory lookup below. This backend does not invoke `awaken_coder`. If `/git-check` fails, report each affected path and do not load memory with a partial list.
+@end region
+
 @start region id="load-awakening"
 Read the coding reasoning file, the shared and agent project context indexes, the newest indexed episode of the home project and the newest of the whole project set, and each available orientation map as directed below. Neither `--bodies` nor `--index` changes anything on this backend: its rule files are read whole, so there is no index to load.
 @end region

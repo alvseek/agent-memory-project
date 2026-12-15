@@ -3,3 +3,6 @@
 
 # Format 2 composition preserves source bytes; keep authored inputs identical on Windows and Linux.
 procedures/** text eol=lf
+
+# The pinned delivery digest is over the LF script bytes, so check them out unchanged.
+setup-scripts/git-check.py text eol=lf

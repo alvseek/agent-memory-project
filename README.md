@@ -12,7 +12,8 @@ This repo holds the coding- and repository-oriented procedures that sit **on top
 
 ## Contents (`procedures/`)
 
-- **Awakening overlay**: `awaken-coder.md` (composes the core awaken, then hands off to `agent-memory-local` when a project is localized)
+- **Awakening overlay**: `awaken-coder.md` (composes the core awaken, delegates the project set to `/git-check`, then hands off to `agent-memory-local` when a project is localized)
+- **Project discovery**: `git-check.md` (`/git-check`) obtains the home-first project set from a selected directory through a version-pinned, digest-verified script cached under `~/.hermod`
 - **Session handoff**: `/update-project-memory` saves reusable project context and calls the core `/update-memory`. Use it before starting a fresh session in the same checkout; uncommitted files stay there. `/project-wrap-up` also pushes the project work, calls `/update-project-memory`, refreshes the orientation map when needed, and verifies the result.
 - **Wizards** (moved out 2026-10-09): the wizard protocols + `implement-plan` now live in the sibling repo [`agent-memory-wizards`](https://github.com/alvseek/agent-memory-wizards) (`hermod-wizards`).
 - **Doc-gen** (moved out 2026-10-12): the doc generators and `discovery-contract` now live in [`agent-memory-doc`](https://github.com/alvseek/agent-memory-doc) (`hermod-doc`); `dockerize` moved to [`agent-memory-wizards`](https://github.com/alvseek/agent-memory-wizards)
@@ -58,7 +59,7 @@ Extracted from the memory core on **2026-08-06** (Phase 2 of the memory-core / c
 
 ## Authoring procedures
 
-Sources in `procedures/` use Format 2: TOML metadata followed by Markdown and paired component or storage references. `procedures/awaken-coder.md` is a working example: it references the project-identity and HOME components and selects the `awaken-coder` region from each backend. Its DB-only preamble references the shared `all-procedures` region. The referenced component bodies and backend regions are canonical; do not paste their rendered content into the procedure. Each reference has a stable ID and an empty interior. Keep source files LF: the composer preserves their bytes.
+Sources in `procedures/` use Format 2: TOML metadata followed by Markdown and paired component or storage references. `procedures/awaken-coder.md` is a working example: it references the HOME component and selects the `awaken-coder` regions from each backend, including the `/git-check` project-set handoff. Its DB-only preamble references the shared `all-procedures` region. The referenced component bodies and backend regions are canonical; do not paste their rendered content into the procedure. Each reference has a stable ID and an empty interior. Keep source files LF: the composer preserves their bytes.
 
 Run `python setup-scripts/compile-procedures.py --strict --out <disposable-directory>` to compile the Markdown backend. The compiler fails on missing Format 2 references; template-copy links remain paths. See [the backend contract](procedures/memory/storage-backends/README.md) for the two backend files.
 

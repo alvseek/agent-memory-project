@@ -122,16 +122,31 @@ def test_compile_is_deterministic(tmp_path: Path) -> None:
 # ---------------------------------------------------------------- component inlining
 
 
-def test_awakening_keeps_recursive_discovery_and_agent_scoped_absence(tmp_path: Path) -> None:
-    reports = _compile(ROOT, tmp_path)
-    report = next(r for r in reports if r.name == "awaken-coder")
-    text = report.out_path.read_text(encoding="utf-8")
+def test_awakening_delegates_project_discovery_to_git_check(tmp_path: Path) -> None:
+    reports = {r.name: r for r in _compile(ROOT, tmp_path)}
+    markdown = reports["awaken-coder"].out_path.read_text(encoding="utf-8")
+    catalog = validate_catalog(FileSource(ROOT))
+    db = catalog.compose("awaken-coder", "db").text
 
-    assert "Traverse submodules recursively" in text
-    assert "verify that every included repository was checked for nested submodules" in text
-    assert "report that discovery is incomplete" in text
-    assert "If this agent has no episode for the home project, say so" in text
-    assert "don’t present another project’s or agent’s episode as the home project’s" in text
+    db_step = (
+        "Run `/git-check` passing the current full directory as its argument and pass its "
+        "result unchanged as the `projects` argument to `awaken_coder`."
+    )
+    markdown_step = (
+        "Run `/git-check` passing the current full directory as its argument and use its result "
+        "unchanged as the project list for the local memory lookup below. This backend does not "
+        "invoke `awaken_coder`."
+    )
+    assert db_step in db and db_step not in markdown
+    assert markdown_step in markdown and markdown_step not in db
+    for text in (db, markdown):
+        assert "Traverse submodules recursively" not in text
+        assert "git ls-files --stage" not in text
+        assert "git remote get-url origin" not in text
+        assert "If this agent has no episode for the home project, say so" in text
+        assert "don’t present another project’s or agent’s episode as the home project’s" in text
+        assert "suggest `/awaken-coder-local` instead" in text
+    assert "git remote get-url origin" in catalog.compose("set-project-task-workflow", "db").text
 
 
 def test_awakening_task_hook_contract_is_project_owned(tmp_path: Path) -> None:
