@@ -86,6 +86,10 @@ Call `update_map(project, content, template_version, content_summary?)` with the
 
 ## awaken-coder
 
+@start region id="resolve-project-set"
+Run `/git-check` passing the current full directory as its argument and pass its result unchanged as the `projects` argument to `awaken_coder`. If `/git-check` fails, report each affected path and do not call awakening with a partial array.
+@end region
+
 @start region id="load-awakening"
 Call `awaken_coder(domain, projects, reasoning="index")` in the same step as Munnin’s memory load, without waiting for its result. If Munnin uses MCP, the two calls are `awaken(domain, mode="fresh", reasoning="index")` and `awaken_coder(domain, projects, reasoning="index")`; with `--bodies`, leave `reasoning` out of both and every rule arrives whole. If Munnin is reached through an installed command instead, that command loads its rules whole, so only Hermod’s call takes `reasoning="index"`. Pass the home project first, followed by its related projects. The read-only response covers the whole set.
 @end region
