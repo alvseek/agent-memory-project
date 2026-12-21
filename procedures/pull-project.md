@@ -24,9 +24,9 @@ Pull the latest changes from the remote for the current working project reposito
 ### Step 1: Pull
 
 1. Run `git pull` in the current working directory 
-2. Run `git submodule update --remote --merge --recursive` and all of its submodules.
+2. Run `git submodule update --init --recursive` to check out every submodule, at every level, at the commit the parent repository records, initializing any that are missing.
 3. Report result to user: "Project pulled: [result summary]"
 
-If pull fails (e.g., merge conflict), report the error and stop.
+If either command fails (e.g., a merge conflict, or local changes in a submodule that the checkout would overwrite), report the error and stop.
 
 ---
