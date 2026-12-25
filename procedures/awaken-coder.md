@@ -28,7 +28,7 @@ When a step calls another procedure, use the access setting for the layer that o
 
 ## Procedure
 
-If `.agents/` exists in the current working directory, suggest `/awaken-coder-local` instead.
+If `.agents/session/` exists in the current working directory, tell the user that this project still keeps session history in its repository and that this procedure does not load it.
 
 ### Identify the project set
 
