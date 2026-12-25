@@ -145,7 +145,8 @@ def test_awakening_delegates_project_discovery_to_git_check(tmp_path: Path) -> N
         assert "git remote get-url origin" not in text
         assert "If this agent has no episode for the home project, say so" in text
         assert "don’t present another project’s or agent’s episode as the home project’s" in text
-        assert "suggest `/awaken-coder-local` instead" in text
+        assert "If `.agents/session/` exists" in text
+        assert "awaken-coder-local" not in text
     assert "git remote get-url origin" in catalog.compose("set-project-task-workflow", "db").text
 
 
@@ -173,7 +174,7 @@ def test_task_workflow_storage_reads_match_each_backend() -> None:
     for backend in ("markdown", "db"):
         text = catalog.compose("awaken-coder", backend).text
         hook = text.split("**Task workflow.**", 1)[1].split("Follow only the entry’s", 1)[0]
-        local_hint = text.index("suggest `/awaken-coder-local` instead")
+        local_hint = text.index("If `.agents/session/` exists")
         assert local_hint < text.index("### Identify the project set")
         assert "/load-local-context" not in text
         assert ("HOME = { MAP_PATH" in text) == (backend == "markdown")
